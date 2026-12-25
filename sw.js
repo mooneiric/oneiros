@@ -1,5 +1,5 @@
 // Changer ce numéro à chaque nouvelle version de l'app.
-const CACHE = "oneiros-0.5";
+const CACHE = "oneiros-0.6";
 const FILES = ["./", "index.html", "manifest.webmanifest", "ciel.jpg", "etoiles.webp", "lointain.webp", "montagnes.webp", "sapins.webp", "logo.png", "logo-oneiros.png", "newsreader.woff2", "icon-180.png", "icon-512.png"];
 
 self.addEventListener("install", e => {

@@ -67,6 +67,7 @@ input[type=search].glass{background:linear-gradient(160deg,rgba(255,255,255,.1),
 ::placeholder{color:rgba(255,255,255,.68);opacity:1}
 textarea{min-height:190px;resize:none;font:20px/1.5 var(--serif)}
 .entry{display:block;width:100%;text-align:left;padding:14px 16px;margin-bottom:10px;content-visibility:auto;contain-intrinsic-size:auto 124px}
+.entry.glass{--glass:rgba(16,18,46,.76);-webkit-backdrop-filter:none;backdrop-filter:none}
 .entry b{display:block;font:500 21px/1.25 var(--serif);margin:2px 0 3px;overflow-wrap:anywhere}
 .entry .ex{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;color:var(--soft);font-size:16px}
 .meta{display:flex;align-items:center;justify-content:space-between;gap:8px;color:var(--soft);font-size:14px;min-height:22px}
@@ -137,9 +138,9 @@ body.night::after{opacity:.93}
 <div id="toast" role="status" hidden></div>
 <script>
 "use strict";
-const VERSION="0.5", ITER=600000, LOCK_AFTER=2*60*1000;
-const EMO=["Joie","Confiance","Peur","Surprise","Tristesse","Dégoût","Colère","Anticipation"];
-const INT=["","légère","nette","intense"];
+const VERSION="0.6", ITER=600000, LOCK_AFTER=2*60*1000;
+const EMO=["Joie","Confiance","Peur","Surprise","Tristesse","Dégoût","Colère","Anticipation","Nostalgie","Stress","Confusion","Désir"];
+const INT=["","faible","notable","intense"];
 const LUC=["Aucune","Brève","Stable"];
 const REP=[["persons","Personnages"],["places","Lieux"],["themes","Thèmes"],["symbols","Symboles"]];
 const app=document.getElementById("app");
