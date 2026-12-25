@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; connect-src 'self'; form-action 'none'; base-uri 'none'">
+<meta name="theme-color" content="#0b1130">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Oneiros">
+<title>Oneiros</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-180.png">
+<style>
+@font-face{font-family:Newsreader;src:url(newsreader.woff2) format("woff2");font-weight:200 800;font-display:swap}
+:root{color-scheme:dark;--text:#fff;--soft:rgba(255,255,255,.78);--edge:rgba(255,255,255,.16);--rose:#b34c5d;--red:#ffb9ae;
+--glass:rgba(11,14,38,.56);--serif:Newsreader,ui-serif,Georgia,serif;--sans:-apple-system,system-ui,sans-serif}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;background:#0b1130}
+body{margin:0;color:var(--text);font:17px/1.42 var(--sans);-webkit-tap-highlight-color:transparent}
+body::after{content:"";position:fixed;inset:0;height:100lvh;z-index:-1;pointer-events:none}
+#scene{position:fixed;inset:0;height:100lvh;overflow:hidden;z-index:-2;pointer-events:none}
+.world{position:absolute;bottom:0;left:50%;width:max(100vw,calc(100lvh*.5625));aspect-ratio:1152/2048;transform:translateX(-50%)}
+.world>*{position:absolute;left:0;width:100%;will-change:transform}
+.world img{display:block;width:100%}
+#ciel{top:0;height:86%}#etoiles{top:0}#lointain{top:70.85%}#montagnes{top:70.120%}#sapins{top:80.520%}
+#sapins::after{content:"";display:block;height:40vh;margin-top:-1px;background:rgb(16,35,77)}
+#mark{position:fixed;z-index:4;top:calc(env(safe-area-inset-top) + 14px);right:max(16px,calc(50vw - 264px));width:46px;height:46px;padding:0;border-radius:50%;display:grid;place-items:center}
+#mark[hidden]{display:none}#mark img{width:30px;height:auto;display:block}
+.marked .bar{padding-right:58px}.marked .sticky{padding-right:60px;top:calc(env(safe-area-inset-top) + 14px)}
+body:has(.sticky) #mark{top:calc(env(safe-area-inset-top) + 20px);margin-right:6px;background:none;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+.home~.nav{justify-content:center}
+.brand{display:block;width:auto;margin:0 auto}
+.home{position:relative}.home .lock{position:absolute;right:0;top:0}
+.home .brand{height:clamp(104px,17.5vh,170px);margin-bottom:clamp(14px,2.4vh,28px)}
+.gate .brand{height:clamp(150px,27vh,230px);margin-bottom:24px}
+body::after{background:#070a1f;opacity:.2;transition:opacity .35s}
+body.deep::after{opacity:.5}
+#app{max-width:560px;margin:0 auto;min-height:100dvh;padding:calc(env(safe-area-inset-top) + 14px) 16px calc(env(safe-area-inset-bottom) + 28px)}
+#app:has(.nav){padding-bottom:calc(env(safe-area-inset-bottom) + 76px)}
+h1{font:500 32px/1.1 var(--serif);letter-spacing:-.01em;margin:0;text-wrap:balance;overflow-wrap:anywhere}
+h2{font:500 22px/1.25 var(--serif);margin:0 0 10px}
+p{margin:0 0 12px}.soft{color:var(--soft)}.small{font-size:15px}
+.glass{background:linear-gradient(160deg,rgba(255,255,255,.1),rgba(255,255,255,0) 42%),var(--glass);
+-webkit-backdrop-filter:blur(16px) saturate(1.5);backdrop-filter:blur(16px) saturate(1.5);border:0;border-radius:16px;
+box-shadow:inset 0 0 0 1px rgba(255,255,255,.11),inset 0 1px 0 rgba(255,255,255,.3),inset 0 -14px 20px -16px rgba(255,255,255,.2),0 8px 24px -10px rgba(3,5,20,.55)}
+.cell{padding:16px;margin-bottom:12px}.cell>:last-child{margin-bottom:0}
+button,input,textarea{font:inherit;color:inherit}
+button{min-height:46px;border:1px solid var(--edge);background:rgba(255,255,255,.1);border-radius:12px;padding:8px 14px;cursor:pointer}
+button.main{background:var(--rose);border-color:rgba(255,255,255,.22);font-weight:600}
+button.plain{background:none;border-color:transparent;padding:8px 4px}
+button.danger{color:var(--red)}button:disabled{opacity:.5}
+button.round{width:46px;height:46px;padding:0;border-radius:50%;display:grid;place-items:center;flex:none}
+button:active{filter:brightness(1.25)}
+:focus-visible{outline:2px solid #fff;outline-offset:2px}
+svg{display:block}
+.wide{width:100%}.stack>*+*{margin-top:12px}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:46px;margin-bottom:14px}
+.sticky{position:sticky;top:calc(env(safe-area-inset-top) + 8px);z-index:2;padding:6px 6px 6px 14px}
+.f{display:block;margin:0 0 16px}
+.f[hidden]{display:none}
+.f>span{display:block;color:var(--soft);font-size:15px;margin-bottom:7px}
+input,textarea{width:100%;min-height:46px;background:rgba(5,7,24,.42);border:1px solid var(--edge);border-radius:12px;padding:10px 12px;font-size:17px;-webkit-appearance:none;appearance:none}
+input[type=search]{border:0;padding:12px 16px;margin-bottom:12px}
+input[type=search].glass{background:linear-gradient(160deg,rgba(255,255,255,.1),rgba(255,255,255,0) 42%),var(--glass)}
+::placeholder{color:rgba(255,255,255,.68);opacity:1}
+textarea{min-height:190px;resize:none;font:20px/1.5 var(--serif)}
+.entry{display:block;width:100%;text-align:left;padding:14px 16px;margin-bottom:10px;content-visibility:auto;contain-intrinsic-size:auto 124px}
+.entry b{display:block;font:500 21px/1.25 var(--serif);margin:2px 0 3px;overflow-wrap:anywhere}
+.entry .ex{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;color:var(--soft);font-size:16px}
+.meta{display:flex;align-items:center;justify-content:space-between;gap:8px;color:var(--soft);font-size:14px;min-height:22px}
+.luc{color:#fff;border:1px solid rgba(255,255,255,.45);border-radius:20px;padding:0 9px;font-size:13px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{min-width:46px;padding:8px 13px}
+.chips button[aria-pressed=true]{background:rgba(255,255,255,.26);border-color:#fff;font-weight:600}
+.five button{flex:1}
+.dots:empty{display:none}.dots{letter-spacing:2px;margin-left:7px;font-size:10px;vertical-align:2px}
+details{padding:0 16px;margin-bottom:12px}details[open]{padding-bottom:1px}
+summary{display:flex;align-items:center;justify-content:space-between;min-height:54px;cursor:pointer;font-weight:600;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary svg{transition:transform .2s}details[open] summary svg{transform:rotate(180deg)}
+.story{font:21px/1.55 var(--serif);white-space:pre-wrap;overflow-wrap:anywhere}
+.err{color:var(--red);min-height:1.4em}
+.gate{padding-top:8vh}.gate>h1{margin-bottom:18px}
+dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:9px 16px}dt{color:var(--soft)}dd{margin:0;text-align:right;overflow-wrap:anywhere}
+.seven{display:flex;align-items:center;gap:12px;padding:10px 16px;margin-bottom:12px}
+.seven .n{font:400 58px/1 var(--serif);font-variant-numeric:lining-nums;letter-spacing:-.03em}
+.seven .t{flex:1;font-size:15px;line-height:1.25}
+.week{display:flex;text-align:center;gap:9px;font-size:13px;color:var(--soft)}
+.week i{display:block;width:9px;height:9px;border-radius:50%;border:1px solid rgba(255,255,255,.6);margin:0 auto 5px}
+.week .on i{background:#fff;border-color:#fff;box-shadow:0 0 10px rgba(255,255,255,.8)}
+.trio{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:12px}
+.stat{text-align:center;padding:13px 6px 11px}
+.stat svg{margin:0 auto 7px}.stat b{display:block;font:400 32px/1 var(--serif);font-variant-numeric:lining-nums}
+.stat small{font-size:16px}.stat span{font-size:14px;color:var(--soft)}
+.ask{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;text-align:left;padding:15px 16px;margin-bottom:12px}
+.ask span{font-size:14px;color:var(--soft)}.ask b{display:block;font:500 23px/1.2 var(--serif);text-wrap:balance}
+.ask .go{width:44px;height:44px;border-radius:50%;background:var(--rose);display:grid;place-items:center;flex:none}
+.nav{position:fixed;z-index:3;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 10px);max-width:560px;margin:auto;padding:0 16px;display:flex;justify-content:space-between;pointer-events:none}
+.nav>*{pointer-events:auto}.tabs,.sticky,#mark{--glass:rgba(13,16,44,.8)}
+.tabs{display:flex;padding:3px;border-radius:26px}
+.tabs button{border:0;background:none;border-radius:23px;min-width:46px;min-height:44px;padding:0 12px;font-size:15px;display:flex;align-items:center;justify-content:center;gap:7px}
+.tabs svg{width:22px;height:22px;flex:none}
+.tabs button:not([aria-current]) span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.tabs button[aria-current]{background:rgba(255,255,255,.2);font-weight:600}
+.nav .add{width:50px;height:50px;background:var(--rose)}
+body:has(input:focus) .nav{display:none}
+#toast{position:fixed;left:16px;right:16px;bottom:calc(env(safe-area-inset-bottom) + 72px);max-width:528px;margin:auto;background:#f4eef2;color:#17152b;border-radius:12px;padding:12px 14px;z-index:5}
+#toast[hidden]{display:none}
+.brand{opacity:.9}
+.lead{display:flex;align-items:center;gap:14px;width:100%;text-align:left;padding:13px 16px;margin-bottom:12px}
+.lead .num{font:400 40px/1 var(--serif);font-variant-numeric:lining-nums;min-width:26px;text-align:center}
+.lead .mid{flex:1;min-width:0}.lead b{display:block;font:500 20px/1.2 var(--serif)}.lead .soft{font-size:14px}
+.lead:disabled{opacity:1}.lead:disabled .num,.lead:disabled b{color:rgba(255,255,255,.7)}
+.lead.slim{padding:10px 16px}.lead.slim b{font-size:18px}
+.prog{height:5px;border-radius:5px;background:rgba(255,255,255,.18);overflow:hidden;margin-top:8px}.prog i{display:block;height:100%;border-radius:5px;background:#fff}
+.lesson p{font:19px/1.5 var(--serif)}.lesson{padding-bottom:16px}
+ul.plainlist,ol.steps{margin:0 0 12px;padding-left:22px}ul.plainlist li,ol.steps li{margin-bottom:7px}
+.five.tests button{border-radius:50%;flex:none;width:46px;padding:0}
+.five.tests{justify-content:space-between}
+.row{display:flex;align-items:center;gap:8px;border-top:1px solid rgba(255,255,255,.13);padding:9px 0}.row>div{flex:1;min-width:0;overflow-wrap:anywhere}
+.row button{padding:6px 11px}.addsign{display:flex;gap:8px;margin-top:12px}
+.quote{font:500 23px/1.35 var(--serif)}
+.big{font:400 58px/1 var(--serif);font-variant-numeric:lining-nums;margin:4px 0 8px}
+body.night::after{opacity:.93}
+.nightstep{min-height:52vh;display:flex;flex-direction:column;justify-content:center}
+.nightstep h1{margin-bottom:14px}.nightstep p{font:21px/1.5 var(--serif);color:var(--soft)}
+@media(prefers-reduced-transparency:reduce){:root{--glass:#171a35}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div id="scene" aria-hidden="true"><div class="world"><img id="ciel" src="ciel.jpg" alt=""><img id="etoiles" src="etoiles.webp" alt=""><img id="lointain" src="lointain.webp" alt=""><img id="montagnes" src="montagnes.webp" alt=""><div id="sapins"><img src="sapins.webp" alt=""></div></div></div>
+<main id="app"></main>
+<button id="mark" class="glass" aria-label="Oneiros, retour à l’accueil" hidden><img src="logo.png" alt=""></button>
+<div id="toast" role="status" hidden></div>
+<script>
+"use strict";
+const VERSION="0.5", ITER=600000, LOCK_AFTER=2*60*1000;
+const EMO=["Joie","Confiance","Peur","Surprise","Tristesse","Dégoût","Colère","Anticipation"];
+const INT=["","légère","nette","intense"];
+const LUC=["Aucune","Brève","Stable"];
+const REP=[["persons","Personnages"],["places","Lieux"],["themes","Thèmes"],["symbols","Symboles"]];
+const app=document.getElementById("app");
+let db,vault,key=null,dreams=[],query="",hiddenAt=0,edit=null,course=null;
+
+/* ---------- Outils ---------- */
+function h(tag,props,...kids){
+  const e=document.createElement(tag);
+  for(const [k,v] of Object.entries(props||{})){
+    if(v==null||v===false)continue;
+    if(k.startsWith("on"))e.addEventListener(k.slice(2),v);
+    else if(k==="value")e.value=v;
+    else e.setAttribute(k,v===true?"":v);
+  }
+  e.append(...kids.flat(Infinity).filter(x=>x!=null&&x!==false).map(x=>typeof x==="string"?x.replace(/ ([:?!;»])/g,"\u00a0$1").replace(/« /g,"«\u00a0"):x));
+  return e;
+}
+const ICON={
+  home:'<path d="M4 11 12 4l8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/>',book:'<path d="M12 6c-2-1.6-5-2-8-1.5v13C7 17 10 17.4 12 19c2-1.6 5-2 8-1.5v-13C17 4 14 4.400 12 6zm0 0v13"/>',
+  path:'<path d="M5 20c0-4 14-4 14-9 0-4-9-3-9-7"/><circle cx="5" cy="20" r="1.500"/><circle cx="10" cy="4" r="1.500"/>',check:'<path d="m5 12.500 4.500 4.500L19 7.500"/>',
+  set:'<path d="M4 7h9m5 0h2M4 17h2m5 0h9"/><circle cx="15.500" cy="7" r="2.500"/><circle cx="8.500" cy="17" r="2.500"/>',plus:'<path d="M12 5v14M5 12h14"/>',go:'<path d="M5 12h14m-6-6 6 6-6 6"/>',
+  lock:'<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',down:'<path d="m6 9 6 6 6-6"/>',back:'<path d="M19 12H5m6-6-6 6 6 6"/>'};
+function svg(inner,w=24,hh=24){const t=document.createElement("template");
+  t.innerHTML=`<svg width="${w}" height="${hh}" viewBox="0 0 ${w} ${hh}" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${inner}</svg>`;return t.content.firstChild}
+const icon=n=>svg(ICON[n]);
+const cell=(...k)=>h("section",{class:"glass cell"},k);
+const deep=v=>{document.body.classList.toggle("deep",v);document.body.classList.remove("night")};
+function nav(cur){return h("div",{class:"nav"},h("nav",{class:"glass tabs"},[["Accueil","home",()=>homeView()],["Journal","book",()=>journalView()],["Parcours","path",()=>courseView()],["Réglages","set",()=>settingsView()]].map(([t,i,f])=>
+  h("button",{onclick:f,"aria-current":cur===t&&"page"},icon(i),h("span",{},t)))),cur!=="Accueil"&&h("button",{class:"glass round add","aria-label":"Noter un rêve",onclick:()=>editView()},icon("plus")))}
+/* Parallaxe : plus un plan est proche, plus il monte. Part de la hauteur du décor. */
+const LAYERS=[["etoiles",.02],["lointain",.05],["montagnes",.12],["sapins",.2]].map(([id,k])=>[document.getElementById(id),k]);
+const calm=matchMedia("(prefers-reduced-motion: reduce)"),world=document.querySelector(".world");
+let tick=false;
+function drift(){tick=false;
+  const range=document.documentElement.scrollHeight-innerHeight,p=calm.matches?0:Math.min(1,Math.max(0,scrollY/Math.max(600,range)));
+  for(const [e,k] of LAYERS)e.style.transform=`translate3d(0,${(-p*k*world.offsetHeight).toFixed(1)}px,0)`}
+addEventListener("scroll",()=>{if(!tick){tick=true;requestAnimationFrame(drift)}},{passive:true});
+const mark=document.getElementById("mark");
+const brand=()=>h("img",{class:"brand",src:"logo-oneiros.png",alt:"Oneiros",width:560,height:678});
+function show(...kids){app.replaceChildren(...kids.flat().filter(Boolean));
+  const m=!!key&&!app.querySelector(".home");mark.hidden=!m;document.body.classList.toggle("marked",m);scrollTo(0,0);drift()}
+mark.addEventListener("click",async()=>{if(edit){if(edit.dirty&&!confirm("Abandonner les modifications ?"))return;await closeEdit()}homeView()});
+let toastT;
+function toast(t){const e=document.getElementById("toast");e.textContent=t;e.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>e.hidden=true,3500)}
+const norm=s=>s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
+const today=()=>{const d=new Date();return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)};
+const nice=d=>new Date(d+"T12:00").toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
+const list=s=>[...new Set(s.split(",").map(x=>x.trim()).filter(Boolean))];
+
+/* ---------- Base locale ---------- */
+const wait=r=>new Promise((ok,no)=>{r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
+function openDB(){const r=indexedDB.open("oneiros",1);
+  r.onupgradeneeded=()=>{r.result.createObjectStore("kv");r.result.createObjectStore("dreams",{keyPath:"id"})};return wait(r)}
+const get=(s,k)=>wait(db.transaction(s).objectStore(s).get(k));
+const all=s=>wait(db.transaction(s).objectStore(s).getAll());
+function write(stores,fn){return new Promise((ok,no)=>{const t=db.transaction(stores,"readwrite");
+  t.oncomplete=()=>ok();t.onerror=t.onabort=()=>no(t.error);fn(t)})}
+const setKV=(k,v)=>write(["kv"],t=>v===undefined?t.objectStore("kv").delete(k):t.objectStore("kv").put(v,k));
+
+/* ---------- Chiffrement ---------- */
+const b64=u=>{let s="";for(const b of new Uint8Array(u))s+=String.fromCharCode(b);return btoa(s)};
+const raw=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+const rnd=n=>crypto.getRandomValues(new Uint8Array(n));
+async function codeKey(code,salt,iter){
+  const m=await crypto.subtle.importKey("raw",new TextEncoder().encode(code.normalize("NFC")),"PBKDF2",false,["deriveKey"]);
+  return crypto.subtle.deriveKey({name:"PBKDF2",hash:"SHA-256",salt:raw(salt),iterations:iter},m,{name:"AES-GCM",length:256},false,["encrypt","decrypt"]);
+}
+async function enc(k,bytes){const iv=rnd(12);return{iv:b64(iv),ct:b64(await crypto.subtle.encrypt({name:"AES-GCM",iv},k,bytes))}}
+const dec=(k,o)=>crypto.subtle.decrypt({name:"AES-GCM",iv:raw(o.iv)},k,raw(o.ct));
+const seal=(k,o)=>enc(k,new TextEncoder().encode(JSON.stringify(o)));
+const unseal=async(k,o)=>JSON.parse(new TextDecoder().decode(await dec(k,o)));
+const dataKey=bytes=>crypto.subtle.importKey("raw",bytes,"AES-GCM",true,["encrypt","decrypt"]);
+async function makeVault(code,dk){const salt=b64(rnd(16));
+  return{salt,iter:ITER,wrap:await enc(await codeKey(code,salt,ITER),await crypto.subtle.exportKey("raw",dk))}}
+async function openVault(v,code){return dataKey(await dec(await codeKey(code,v.salt,v.iter),v.wrap))}
+
+/* ---------- Écrans d'accès ---------- */
+const standalone=()=>navigator.standalone===true||matchMedia("(display-mode: standalone)").matches;
+const isIOS=()=>/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+function pw(label,auto){const i=h("input",{type:"password",autocomplete:auto,autocapitalize:"off",required:true});return[i,h("label",{class:"f"},h("span",{},label),i)]}
+function form(fields,btn,fn){
+  const err=h("p",{class:"err small",role:"alert"}),b=h("button",{class:"main wide"},btn);
+  return h("form",{onsubmit:async e=>{e.preventDefault();err.textContent="";b.disabled=true;
+    try{await fn()}catch(x){err.textContent=x.message||"Une erreur est survenue."}b.disabled=false}},fields,err,b);
+}
+function checkNew(a,b){if(a.value.length<6)throw Error("Choisis au moins 6 caractères.");if(a.value!==b.value)throw Error("Les deux codes sont différents.")}
+
+function installView(){
+  deep(false);show(h("div",{class:"gate"},h("h1",{},"Installe d’abord l’app"),cell(
+    h("p",{},"Dans Safari, touche Partager, puis « Sur l’écran d’accueil ». Ouvre ensuite Oneiros depuis sa nouvelle icône."),
+    h("p",{class:"soft"},"Le journal de l’app installée est séparé de celui de Safari. Ce que tu écrirais ici ne la suivrait pas."),
+    h("button",{class:"wide",onclick:setupView},"Essayer quand même ici"))));
+}
+function setupView(){
+  const [a,la]=pw("Code ou phrase de passe (6 caractères minimum)","new-password"),[b,lb]=pw("Confirme","new-password");
+  deep(false);show(h("div",{class:"gate"},h("h1",{},"Protège ton carnet"),cell(
+    h("p",{},"Tes rêves sont chiffrés sur cet appareil. Une phrase de passe protège mieux que six chiffres."),
+    h("p",{class:"soft"},"Garde ce code en lieu sûr : s’il est oublié, personne ne peut rouvrir le journal."),
+    form([la,lb],"Créer mon carnet",async()=>{checkNew(a,b);
+      const k=await dataKey(rnd(32)),v=await makeVault(a.value,k);await setKV("vault",v);
+      vault=v;key=k;dreams=[];course=newCourse();try{navigator.storage?.persist?.()}catch{}
+      homeView();}),
+    h("button",{class:"plain wide",onclick:()=>pickBackup()},"Restaurer une sauvegarde"))));
+}
+function lockView(){
+  const [a,la]=pw("Code ou phrase de passe","current-password");
+  deep(false);show(h("div",{class:"gate"},brand(),cell(
+    form([la],"Ouvrir",async()=>{let k;
+      try{k=await openVault(vault,a.value)}catch{a.value="";throw Error("Ce code ne correspond pas.")}
+      dreams=await Promise.all((await all("dreams")).map(r=>unseal(k,r)));const cs=await get("kv","course");course=cs?{...newCourse(),...await unseal(k,cs)}:newCourse();key=k;sortDreams();
+      const d=await get("kv","draft");
+      if(d){editView(null,await unseal(k,d));toast("Brouillon retrouvé")}else homeView();}))));
+  a.focus();
+}
+async function lock(){if(edit)await saveDraft();await courseChain;key=null;dreams=[];course=null;edit=null;query="";lockView()}
+
+/* ---------- Journal ---------- */
+const sortDreams=()=>dreams.sort((a,b)=>b.date.localeCompare(a.date)||b.created-a.created);
+const blob=d=>norm([d.title,d.story,d.trigger,...REP.flatMap(([k])=>d[k]),...Object.keys(d.emotions)].join(" "));
+const nameOf=d=>d.title||"Rêve sans titre";
+
+const iso=d=>new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10);
+const short=d=>new Date(d+"T12:00").toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long"});
+function spark(v,max){
+  if(v.length<2)return svg('<path d="M8 15h60" stroke-dasharray="1 6"/>',76,30);
+  const p=v.map((y,i)=>[6+i*64/(v.length-1),24-18*y/max].map(n=>+n.toFixed(1))),q=p.at(-1);
+  return svg(`<path d="M${p.map(a=>a.join(" ")).join("L")}"/>${p.slice(0,-1).map(a=>`<circle cx="${a[0]}" cy="${a[1]}" r="2.200" fill="#141735"/>`).join("")}<circle cx="${q[0]}" cy="${q[1]}" r="3" fill="currentColor"/>`,76,30);
+}
+function stat(label,k,max,total){
+  const v=dreams.filter(d=>total||d[k]).slice(0,7).map(d=>d[k]).reverse();
+  const n=total?String(dreams.filter(d=>d[k]).length):v.length?(v.reduce((a,b)=>a+b)/v.length).toLocaleString("fr-FR",{maximumFractionDigits:1}):"–";
+  return h("div",{class:"glass stat"},spark(v,max),h("b",{},n,!total&&v.length?h("small",{},"/5"):null),h("span",{},label));
+}
+async function homeView(){
+  const last=await get("kv","lastExport")||0;
+  if(!key)return;
+  deep(false);
+  const due=dreams.some(d=>d.updated>last)&&Date.now()-Math.max(last,Math.min(...dreams.map(d=>d.created)))>7*864e5;
+  const days=[...Array(7)].map((_,i)=>{const d=new Date();d.setHours(12);d.setDate(d.getDate()-6+i);return[iso(d),d.toLocaleDateString("fr-FR",{weekday:"narrow"})]});
+  const n=dreams.filter(d=>d.date>=days[0][0]&&d.date<=days[6][0]).length,has=x=>dreams.some(d=>d.date===x);
+  show(h("div",{class:"home"},brand(),h("button",{class:"glass round lock","aria-label":"Verrouiller",onclick:lock},icon("lock"))),
+    h("div",{class:"glass seven"},h("div",{class:"n"},String(n)),h("div",{class:"t"},n>1?"rêves notés":"rêve noté",h("br"),"en 7 jours"),
+      h("div",{class:"week",role:"img","aria-label":days.filter(d=>has(d[0])).length+" jours sur 7 avec un rêve noté"},days.map(([x,l])=>h("div",{class:has(x)&&"on"},h("i",{}),l)))),
+    h("div",{class:"trio"},stat("Clarté","clarity",5),stat("Lucides","lucid",2,true),stat("Sommeil","sleep",5)),
+    h("button",{class:"glass ask",onclick:()=>editView()},h("div",{},h("span",{},"Au réveil"),h("b",{},has(today())?"Un autre rêve te revient ?":"Qu’as-tu rêvé cette nuit ?")),h("div",{class:"go"},icon("go"))),
+    homeCourse(),
+    due&&cell(h("p",{},"Ta dernière sauvegarde remonte à plus d’une semaine."),h("button",{onclick:exportFile},"Sauvegarder")),
+    nav("Accueil"));
+}
+function journalView(){
+  deep(true);
+  const box=h("div",{});
+  const fill=()=>{
+    const q=norm(query).split(/\s+/).filter(Boolean),r=dreams.filter(d=>{const b=blob(d);return q.every(w=>b.includes(w))});
+    box.replaceChildren(...(r.length?r.map(d=>h("button",{class:"glass entry",onclick:()=>readView(d)},
+      h("span",{class:"meta"},short(d.date),d.lucid?h("span",{class:"luc"},"Lucide"):null),h("b",{},nameOf(d)),h("span",{class:"ex"},d.story))):
+      [cell(h("p",{},dreams.length?"Aucun rêve ne correspond à cette recherche.":"Au réveil, reste immobile un instant, puis note ce qui te revient. Une image suffit."))]));
+  };
+  fill();
+  show(h("div",{class:"bar"},h("h1",{},"Mes rêves")),
+    dreams.length>0&&h("input",{type:"search",class:"glass","aria-label":"Rechercher dans mes rêves",placeholder:"Rechercher un lieu, une personne…",value:query,oninput:e=>{query=e.target.value;fill()}}),box,nav("Journal"));
+}
+function readView(d){
+  deep(true);
+  const rows=[["Émotions",Object.entries(d.emotions).map(([k,v])=>`${k} ${INT[v]}`).join(", ")],
+    ...REP.map(([k,l])=>[l,d[k].join(", ")]),["Clarté",d.clarity&&d.clarity+" sur 5"],
+    ["Lucidité",d.lucid&&LUC[d.lucid]],["Déclencheur",d.lucid&&d.trigger],
+    ["Technique",d.tech],["Réveil nocturne",d.wake],["Sommeil",d.sleep&&d.sleep+" sur 5"],["Fatigue",d.tired&&d.tired+" sur 5"]].filter(r=>r[1]);
+  show(h("div",{class:"bar"},h("button",{class:"glass round","aria-label":"Retour",onclick:journalView},icon("back")),h("button",{class:"glass",onclick:()=>editView(d)},"Modifier")),
+    h("div",{class:"small soft",style:"margin-bottom:4px"},nice(d.date)),h("h1",{style:"margin-bottom:16px"},nameOf(d)),cell(h("div",{class:"story"},d.story)),
+    rows.length>0&&cell(h("dl",{},rows.map(([a,b])=>[h("dt",{},a),h("dd",{},b)]))),
+    h("button",{class:"plain danger wide",onclick:async()=>{if(!confirm("Supprimer définitivement ce rêve ?"))return;
+      await write(["dreams"],t=>t.objectStore("dreams").delete(d.id));dreams=dreams.filter(x=>x!==d);journalView();toast("Rêve supprimé")}},"Supprimer ce rêve"));
+}
+
+/* ---------- Saisie ---------- */
+const blank=()=>({id:crypto.randomUUID(),created:Date.now(),date:today(),title:"",story:"",emotions:{},persons:[],places:[],themes:[],symbols:[],clarity:0,lucid:0,trigger:"",tech:"",wake:"",sleep:0,tired:0});
+const fold=(t,...k)=>h("details",{class:"glass"},h("summary",{},t,icon("down")),k);
+let draftT,draftChain=Promise.resolve();
+function saveDraft(){ // écritures en file : un ancien brouillon ne peut pas écraser un plus récent
+  clearTimeout(draftT);if(!edit||!key)return;const k=key,s=edit;
+  draftChain=draftChain.then(async()=>{const c=await seal(k,s.d);if(!s.closed)await setKV("draft",c)}).catch(()=>toast("Le brouillon n’a pas pu être enregistré."));
+  return draftChain;
+}
+async function closeEdit(){clearTimeout(draftT);if(edit)edit.closed=true;edit=null;await draftChain;await setKV("draft",undefined)}
+function editView(src,draft,preset){
+  deep(true);
+  const d=draft||structuredClone(src||{...blank(),...preset}),s=edit={d,closed:false};let dirty=!!draft;s.dirty=dirty;
+  const touch=()=>{dirty=s.dirty=true;clearTimeout(draftT);draftT=setTimeout(saveDraft,500)};
+  const txt=(k,label,p={})=>h("label",{class:"f"},h("span",{},label),h("input",{...p,value:Array.isArray(d[k])?d[k].join(", "):d[k],oninput:e=>{d[k]=Array.isArray(d[k])?list(e.target.value):e.target.value;touch()}}));
+  const choose=(label,opts,k)=>{const bs=opts.map(([v,t])=>h("button",{type:"button","aria-pressed":String(d[k]===v),onclick:()=>{
+      d[k]=d[k]===v?(typeof v==="number"?0:""):v;bs.forEach((b,i)=>b.setAttribute("aria-pressed",String(opts[i][0]===d[k])));if(k==="lucid")trig.hidden=!d.lucid;touch()}},t));
+    return h("div",{class:"f",role:"group","aria-label":label},h("span",{},label),h("div",{class:opts.length===5?"chips five":"chips"},bs))};
+  const five=[1,2,3,4,5].map(n=>[n,String(n)]);
+  const trig=txt("trigger","Déclencheur (signe, test, technique…)");trig.hidden=!d.lucid;
+  const emo=EMO.map(n=>{const dots=h("span",{class:"dots","aria-hidden":"true"}),b=h("button",{type:"button",onclick:()=>{const v=((d.emotions[n]||0)+1)%4;if(v)d.emotions[n]=v;else delete d.emotions[n];paint();touch()}},n,dots);
+    const paint=()=>{const v=d.emotions[n]||0;b.setAttribute("aria-pressed",String(v>0));b.setAttribute("aria-label",n+(v?" "+INT[v]:""));dots.textContent="●".repeat(v)};paint();return b});
+  const story=h("textarea",{placeholder:"Je suis dans…",value:d.story,oninput:e=>{d.story=e.target.value;touch()}});
+  const save=h("button",{class:"main",onclick:async()=>{
+    if(!d.story.trim()){toast("Écris au moins quelques mots du rêve.");story.focus();return}
+    save.disabled=true;
+    try{d.updated=Date.now();d.date=d.date||today();const c=await seal(key,d);
+      await write(["dreams"],t=>t.objectStore("dreams").put({id:d.id,...c}));
+      dreams=dreams.filter(x=>x.id!==d.id).concat(d);sortDreams();await closeEdit();journalView();toast("Rêve enregistré")}
+    catch(e){save.disabled=false;toast("Enregistrement impossible. Ton texte est toujours à l’écran.")}}},"Enregistrer");
+  show(h("div",{class:"bar sticky glass"},h("button",{class:"plain",onclick:async()=>{if(dirty&&!confirm("Abandonner les modifications ?"))return;await closeEdit();src?readView(src):homeView()}},"Annuler"),save),
+    cell(h("label",{class:"f"},h("span",{},"Raconte au présent. Pour dicter, touche le micro du clavier."),story),
+    txt("title","Titre (facultatif)")),
+    cell(choose("Lucidité",LUC.map((l,i)=>[i,l]),"lucid"),trig,choose("Clarté du souvenir",five,"clarity")),
+    fold("Émotions",h("p",{class:"soft small"},"Touche plusieurs fois pour augmenter l’intensité."),h("div",{class:"chips",style:"margin-bottom:18px"},emo)),
+    fold("Personnages, lieux, thèmes",h("p",{class:"soft small"},"Sépare les éléments par des virgules."),REP.map(([k,l])=>txt(k,l))),
+    fold("Date et nuit",txt("date","Date du réveil",{type:"date",max:today()}),choose("Technique",[["MILD","MILD"],["SSILD","SSILD"]],"tech"),
+      txt("wake","Heure du réveil nocturne",{type:"time"}),choose("Qualité du sommeil",five,"sleep"),choose("Fatigue au réveil",five,"tired")));
+  if(!src&&!draft)story.focus();
+}
+
+/* ---------- Parcours : modules 1 à 3 ---------- */
+const newCourse=()=>({ok:false,read:{},done:{},tests:{},intent:{},signs:[],no:[],blankTries:[],bed:""});
+let courseChain=Promise.resolve();
+function saveCourse(){const k=key,c=structuredClone(course);
+  return courseChain=courseChain.then(async()=>setKV("course",await seal(k,c))).catch(()=>toast("Ta progression n’a pas pu être enregistrée."))}
+function mergeCourse(a,b){const u=(x,y)=>[...new Set([...x,...y])],names=new Set(a.signs.map(norm));
+  return{...a,ok:a.ok||b.ok,read:{...b.read,...a.read},done:{...b.done,...a.done},intent:{...b.intent,...a.intent},bed:a.bed||b.bed,
+    tests:Object.fromEntries(u(Object.keys(a.tests),Object.keys(b.tests)).map(d=>[d,Math.max(a.tests[d]||0,b.tests[d]||0)])),
+    signs:[...a.signs,...b.signs.filter(s=>!names.has(norm(s)))],no:u(a.no,b.no),blankTries:u(a.blankTries,b.blankTries)}}
+
+const plusDays=(d,n)=>{const x=new Date(d+"T12:00");x.setDate(x.getDate()+n);return iso(x)};
+const mildNights=()=>new Set([...dreams.filter(d=>d.tech==="MILD").map(d=>d.date),...course.blankTries]);
+const nights=()=>[...new Set([...dreams.filter(d=>d.tech).map(d=>d.date),...course.blankTries])].sort().reverse();
+const MODS=[null,
+  {t:"Rappel onirique",goal:5,n:()=>dreams.length,unit:"rêves notés"},
+  {t:"Tests et signes",goal:3,n:()=>course.signs.length,unit:"signes gardés"},
+  {t:"MILD et réveil nocturne",goal:4,n:()=>mildNights().size,unit:"essais notés"}];
+function isDone(n){if(course.done[n])return true;
+  if(isOpen(n)&&course.read[n]&&MODS[n].n()>=MODS[n].goal){course.done[n]=true;saveCourse();return true}return false}
+const isOpen=n=>n===1||isDone(n-1);
+const current=()=>[1,2,3].find(n=>!isDone(n))||0;
+const bar=n=>h("div",{class:"prog",role:"img","aria-label":"Progression"},h("i",{style:`width:${Math.min(100,100*MODS[n].n()/MODS[n].goal)}%`}));
+const status=n=>isDone(n)?"Terminé":!isOpen(n)?`S’ouvre après le module ${n-1}`:`${Math.min(MODS[n].n(),MODS[n].goal)} sur ${MODS[n].goal} ${MODS[n].unit}`+(course.read[n]?"":" · leçon à lire");
+
+function courseCard(n,slim){return h("button",{class:"glass lead"+(slim?" slim":""),disabled:!isOpen(n),onclick:()=>moduleView(n)},
+  h("div",{class:"num"},String(n)),h("div",{class:"mid"},h("b",{},MODS[n].t),h("div",{class:"soft"},status(n)),isOpen(n)&&!isDone(n)&&bar(n)),icon(isDone(n)?"check":isOpen(n)?"go":"lock"))}
+function homeCourse(){const n=current();return n?courseCard(n,true):null}
+
+function courseView(){
+  deep(true);
+  show(h("div",{class:"bar"},h("h1",{},"Parcours")),
+    !course.ok&&cell(h("h2",{},"Avant de commencer"),h("p",{},"Ces exercices jouent avec ton sommeil et ta perception du réel. En cas d’antécédents de psychose, de dissociation ou de trouble important du sommeil, parles-en d’abord à un médecin."),
+      h("p",{class:"soft"},"Si tu te sens épuisé ou détaché de la réalité, arrête les exercices."),
+      h("button",{class:"main wide",onclick:()=>{course.ok=true;saveCourse();courseView()}},"J’ai compris")),
+    course.ok&&[1,2,3].map(n=>courseCard(n)),
+    course.ok&&h("p",{class:"soft small",style:"padding:4px 16px"},"À venir : SSILD, stabilisation et netteté, puis contrôle du rêve."),nav("Parcours"));
+}
+
+const LESSON={
+  1:["Tu rêves chaque nuit, mais un rêve s’efface en quelques minutes. S’en souvenir est la base : un rêve lucide oublié ne t’apprend rien.",
+     "Le sommeil avance par cycles d’environ 90 minutes. Le sommeil paradoxal, riche en rêves, s’allonge à chaque cycle : les plus longs rêves arrivent en fin de nuit.",
+     "Au réveil, ne bouge pas et n’ouvre pas ton téléphone tout de suite. Cherche la dernière image, puis remonte le fil. Note ensuite, même trois mots."],
+  2:["En rêve, l’étrange paraît normal. Un test de réalité t’habitue à poser la question pour de bon : est-ce que je rêve ?",
+     "Un test fait machinalement ne sert à rien. Arrête-toi, regarde autour de toi et envisage vraiment que tu puisses rêver.",
+     "Les signes de rêve sont tes motifs à toi : un lieu, une personne, une absurdité qui revient. Ce sont les meilleurs moments pour devenir lucide."],
+  3:["MILD utilise ta mémoire d’intention, celle qui te rappelle d’acheter du pain en passant devant la boulangerie. Ici, le rappel est : « je rêve ».",
+     "On le pratique après environ 5 heures de sommeil, quand les longues phases de rêve approchent. Reste debout 5 à 10 minutes, puis recouche-toi.",
+     "Dans une étude de 2020 (Aspy), environ un essai sur six a donné un rêve lucide. Un essai sans résultat est donc normal.",
+     "Il arrive de se réveiller sans pouvoir bouger. Cette paralysie du sommeil impressionne, mais elle passe d’elle-même : respire lentement et attends."]};
+
+function lesson(n){
+  const f=fold("Leçon",h("div",{class:"lesson"},LESSON[n].map(p=>h("p",{},p)),
+    !course.read[n]&&h("button",{class:"main wide",onclick:()=>{course.read[n]=true;saveCourse();moduleView(n)}},"J’ai lu")));
+  f.open=!course.read[n];return f}
+
+function moduleView(n){
+  deep(true);
+  show(h("div",{class:"bar"},h("button",{class:"glass round","aria-label":"Retour",onclick:courseView},icon("back"))),
+    h("div",{class:"small soft"},"Module "+n),h("h1",{style:"margin-bottom:16px"},MODS[n].t),
+    cell(h("div",{},isDone(n)?"Module terminé":status(n)),bar(n),
+      isDone(n)&&n<3&&h("button",{class:"main wide",style:"margin-top:14px",onclick:()=>moduleView(n+1)},"Passer au module "+(n+1))),
+    lesson(n),[null,practice1,practice2,practice3][n]());
+}
+
+function practice1(){
+  const t=today(),b=h("button",{class:"wide","aria-pressed":String(!!course.intent[t]),onclick:()=>{if(course.intent[t])delete course.intent[t];else course.intent[t]=true;saveCourse();paint()}});
+  const paint=()=>{b.textContent=course.intent[t]?"Intention posée ce soir ✓":"C’est fait pour ce soir";b.setAttribute("aria-pressed",String(!!course.intent[t]))};paint();
+  return[cell(h("h2",{},"Ce soir"),h("p",{},"Relis un rêve récent, respire lentement, puis répète en t’endormant :"),
+      h("p",{class:"quote"},"Cette nuit, je me souviens de mes rêves."),b),
+    cell(h("h2",{},"Demain matin"),h("p",{},"Reste immobile, retrouve la dernière image, puis note tout ce qui vient."),h("button",{class:"main wide",onclick:()=>editView()},"Noter un rêve"))];
+}
+
+/* Signes : repères et mots présents dans au moins deux rêves. Tout est calculé sur l'appareil. */
+const STOP=new Set(("alors apres assez aucun aucune aupres aussi autour autre autres avaient avais avait avant avec avoir beaucoup bien cela celle celles celui cette ceux chaque chez chose choses comme comment comprends contre dans debout dehors depuis dernier derriere dessous dessus deux devant devient devrait dire disait donc dont elle elles encore enfin ensuite entre essaie essaye etaient etais etait etant etre eux fait faire fais faisait faut fois font grand grande gros hier ici immense jamais jour juste leur leurs loin lors lorsque maintenant mais meme memes mettre mieux moins mon monde moment notre nous nouveau nouvelle parce parfois parle part partir partout pas passe pendant pense personne petit petite peu peut peux plus plusieurs plutot pour pourquoi pourtant pouvait pouvoir premier premiere prend prends presque puis quand quel quelle quelque quelques quoi rend regarde reste retrouve reve rever reves rien sais sait sans sens sent sera ses seul seule seulement sommes sont sorte soudain sous suis sur surtout tellement temps tient tous tout toute toutes toujours trois trop trouve une vais vers veut veux vient viens voir vois voit vont votre vous vraiment autant celui-ci").split(" "));
+function candidates(){
+  const m=new Map(),skip=new Set([...course.signs,...course.no].map(norm)),stem=w=>w.length>4?w.replace(/[sx]$/,""):w;
+  const add=(k,label,id,rep)=>{const e=m.get(k)||{label,ids:new Set(),rep:false};e.ids.add(id);if(rep){e.rep=true;e.label=label}m.set(k,e)};
+  for(const d of dreams){
+    for(const [k] of REP)for(const x of d[k])add(stem(norm(x)),x,d.id,true);
+    for(const w of (d.title+" "+d.story).match(/[\p{L}]+/gu)||[]){const k=norm(w);if(k.length>=4&&!STOP.has(k))add(stem(k),w.toLowerCase(),d.id,false)}
+  }
+  const known=new Set([...skip,...[...m.values()].filter(e=>e.rep).map(e=>norm(e.label))].filter(x=>x.includes(" ")).flatMap(x=>x.split(/[^\p{L}]+/u)));
+  return [...m.values()].filter(e=>e.ids.size>1&&!skip.has(norm(e.label))&&![...skip].some(x=>stem(x)===stem(norm(e.label)))&&(e.rep||!known.has(norm(e.label)))).sort((a,b)=>b.ids.size-a.ids.size||b.rep-a.rep).slice(0,6);
+}
+function practice2(){
+  const box=h("div",{}),sg=h("div",{}),t=today();
+  const tests=()=>{const v=course.tests[t]||0;box.replaceChildren(h("div",{class:"chips five tests"},[1,2,3,4,5].map(i=>h("button",{"aria-pressed":String(i<=v),"aria-label":`Test ${i} sur 5`,onclick:()=>{course.tests[t]=i===v?i-1:i;saveCourse();tests()}},i<=v?"✓":String(i)))))};
+  const keep=x=>{x=x.trim();if(!x)return;if(!course.signs.some(s=>norm(s)===norm(x)))course.signs.push(x);course.no=course.no.filter(s=>norm(s)!==norm(x));saveCourse();moduleSigns()};
+  const moduleSigns=()=>{const was=course.done[2];if(isDone(2)&&!was){moduleView(2);toast("Module 2 terminé");return}
+    const c=candidates(),i=h("input",{"aria-label":"Ajouter un signe",placeholder:"Ajouter un signe…",enterkeyhint:"done"});
+    sg.replaceChildren(...[course.signs.map(s=>h("div",{class:"row"},h("div",{},s),h("button",{"aria-label":"Retirer "+s,onclick:()=>{course.signs=course.signs.filter(x=>x!==s);saveCourse();moduleSigns()}},"Retirer"))),
+      c.length>0&&h("p",{class:"soft small",style:"margin:16px 0 8px"},"Repérés dans tes rêves"),
+      c.map(e=>h("div",{class:"row"},h("div",{},e.label,h("div",{class:"soft small"},`dans ${e.ids.size} rêves`)),h("button",{"aria-label":"Ignorer "+e.label,onclick:()=>{course.no.push(e.label);saveCourse();moduleSigns()}},"Ignorer"),h("button",{class:"main","aria-label":"Garder "+e.label,onclick:()=>keep(e.label)},"Garder"))),
+      h("form",{class:"addsign",onsubmit:e=>{e.preventDefault();keep(i.value)}},i,h("button",{},"Ajouter"))].flat(Infinity).filter(Boolean))};
+  tests();moduleSigns();
+  return[cell(h("h2",{},"Tests du jour"),box,h("ul",{class:"plainlist",style:"margin-top:14px"},
+      h("li",{},"Pince-toi le nez et essaie d’inspirer. En rêve, l’air peut passer."),h("li",{},"Lis un texte, détourne les yeux, relis-le. En rêve, il change souvent."),h("li",{},"Compte tes doigts, puis recompte.")),
+      h("p",{class:"soft small"},"Pour y penser, crée 5 rappels dans l’app Rappels de l’iPhone.")),
+    cell(h("h2",{},"Tes signes de rêve"),h("p",{class:"soft"},"Garde ceux qui te parlent. Ils serviront à l’exercice MILD."),sg)];
+}
+
+const addHours=(t,n)=>{const [a,b]=t.split(":").map(Number);return String((a+n)%24).padStart(2,"0")+":"+String(b).padStart(2,"0")};
+function practice3(){
+  const ds=nights(),recent=ds.filter(d=>d>plusDays(today(),-7)),full=recent.length>=2,next=full&&plusDays(recent[1],7);
+  const tired=dreams.filter(d=>d.tired).slice(0,3),worn=tired.length===3&&tired.reduce((a,d)=>a+d.tired,0)/3>=4;
+  const out=h("div",{}),paint=()=>out.replaceChildren(...(course.bed?[h("p",{class:"soft",style:"margin-bottom:0"},"Alarme conseillée"),h("div",{class:"big"},addHours(course.bed,5)),h("p",{class:"soft small"},"Règle-la dans l’app Horloge, avec un son doux.")]:[]));paint();
+  const wake=()=>course.bed?addHours(course.bed,5):"";
+  const stab=fold("Si tu deviens lucide",h("div",{class:"lesson"},h("ol",{class:"steps"},h("li",{},"Reste calme : l’excitation réveille."),h("li",{},"Frotte-toi les mains et sens leur chaleur."),h("li",{},"Touche une surface, observe un détail de près."),h("li",{},"Rappelle-toi à voix haute que tu rêves."),h("li",{},"Vise un seul objectif simple."))));
+  return[
+    worn&&cell(h("h2",{},"Fais une pause"),h("p",{},"Ta fatigue est élevée sur tes trois dernières nuits renseignées. Dors sans alarme quelques jours.")),
+    cell(h("h2",{},"Prépare ta nuit"),full?h("p",{},`Tu as déjà interrompu 2 nuits en 7 jours. Prochain essai possible à partir du ${short(next)}.`):[
+      h("p",{},"Choisis une nuit où tu peux dormir plus tard. Deux par semaine au maximum."),
+      h("label",{class:"f"},h("span",{},"Heure du coucher"),h("input",{type:"time",value:course.bed,oninput:e=>{course.bed=e.target.value;saveCourse();paint()}})),out]),
+    cell(h("h2",{},"Pendant la nuit"),h("p",{},"Un guide en 5 étapes, sur écran presque noir."),h("button",{class:"main wide",onclick:()=>nightView(0)},"Ouvrir le guide de nuit")),
+    cell(h("h2",{},"Au matin"),h("div",{class:"stack"},h("button",{class:"wide",onclick:()=>editView(null,null,{tech:"MILD",wake:wake()})},"Noter le rêve de cet essai"),
+      h("button",{class:"wide",disabled:mildNights().has(today()),onclick:()=>{course.blankTries.push(today());saveCourse();moduleView(3);toast("Essai noté")}},mildNights().has(today())?"Essai de cette nuit noté ✓":"Essai sans rêve retenu"))),stab];
+}
+function nightView(i){
+  const d=dreams[0],s=course.signs.length?course.signs[new Date().getDate()%course.signs.length]:"";
+  const S=[["Lève-toi un moment","Reste debout 5 à 10 minutes, dans une lumière faible. Puis recouche-toi."],
+    ["Retrouve un rêve",d?`Celui dont tu viens de sortir ou, à défaut, « ${nameOf(d)} ».`:"Celui dont tu viens de sortir, même un fragment."],
+    ["Repère le signe",s?`Qu’est-ce qui montrait que tu rêvais ? Pense à ton signe : ${s}.`:"Qu’est-ce qui montrait que tu rêvais ?"],
+    ["Rejoue la scène","Revis ce moment. Cette fois, tu remarques le signe et tu comprends que tu rêves."],
+    ["Répète, puis laisse venir","« La prochaine fois que je rêve, je me rendrai compte que je rêve. » Pense chaque mot, jusqu’à t’endormir."]];
+  deep(true);document.body.classList.add("night");
+  show(h("div",{class:"bar"},h("span",{class:"soft"},`${i+1} sur ${S.length}`),h("button",{class:"plain",onclick:()=>moduleView(3)},"Quitter")),
+    h("div",{class:"nightstep"},h("h1",{},S[i][0]),h("p",{},S[i][1])),
+    h("div",{class:"stack"},i<S.length-1?h("button",{class:"wide",onclick:()=>nightView(i+1)},"Suivant"):h("button",{class:"wide",onclick:lock},"Verrouiller et dormir"),
+      i>0&&h("button",{class:"plain wide soft",onclick:()=>nightView(i-1)},"Précédent")));
+}
+
+/* ---------- Réglages et sauvegarde ---------- */
+async function settingsView(){
+  const last=await get("kv","lastExport");if(!key)return;
+  const [o,lo]=pw("Code actuel","current-password"),[a,la]=pw("Nouveau code","new-password"),[b,lb]=pw("Confirme le nouveau code","new-password");
+  deep(true);
+  show(h("div",{class:"bar"},h("h1",{},"Réglages"),h("button",{class:"glass",onclick:lock},"Verrouiller")),
+    cell(h("h2",{},"Sauvegarde"),h("p",{class:"soft"},last?"Dernière sauvegarde : "+new Date(last).toLocaleDateString("fr-FR",{day:"numeric",month:"long",year:"numeric"})+".":"Aucune sauvegarde pour l’instant."),
+    h("p",{},"Le fichier est chiffré avec ton code actuel. Range-le dans Fichiers ou iCloud Drive."),
+    h("div",{class:"stack"},h("button",{class:"main wide",onclick:exportFile},"Créer une sauvegarde"),h("button",{class:"wide",onclick:()=>pickBackup()},"Restaurer une sauvegarde"))),
+    cell(h("h2",{},"Changer de code"),form([lo,la,lb],"Changer le code",async()=>{checkNew(a,b);let k;
+      try{k=await openVault(vault,o.value)}catch{throw Error("Le code actuel ne correspond pas.")}
+      const v=await makeVault(a.value,k);await setKV("vault",v);vault=v;settingsView();toast("Code changé. Refais une sauvegarde.")})),
+    h("p",{class:"soft small",style:"margin-top:28px"},"Verrouillage automatique après 2 minutes hors de l’app. Version "+VERSION+"."),nav("Réglages"));
+}
+async function exportFile(){
+  try{
+    const at=Date.now(),data=JSON.stringify({format:"oneiros",v:1,vault,dreams:await all("dreams"),course:await get("kv","course")});
+    const name=`oneiros-${today()}.json`,f=new File([data],name,{type:"application/json"});
+    if(navigator.canShare?.({files:[f]}))await navigator.share({files:[f]});
+    else{const u=URL.createObjectURL(f),l=h("a",{href:u,download:name});document.body.append(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),6e4)}
+    await setKV("lastExport",at);if(key)await settingsView();toast("Sauvegarde créée. Vérifie qu’elle est bien rangée.");
+  }catch(e){if(e.name!=="AbortError")toast("La sauvegarde n’a pas pu être créée.")}
+}
+function pickBackup(){
+  const i=h("input",{type:"file",accept:".json,application/json",hidden:true,onchange:async()=>{const f=i.files[0];i.remove();if(!f)return;
+    try{const x=JSON.parse(await f.text());if(x.format!=="oneiros"||x.v!==1||!x.vault||!Array.isArray(x.dreams))throw 0;restoreView(x)}
+    catch{toast("Ce fichier n’est pas une sauvegarde de Oneiros.")}}});
+  document.body.append(i);i.click();
+}
+function restoreView(x){
+  const fresh=!key,[a,la]=pw("Code utilisé lors de cette sauvegarde","current-password");
+  deep(true);show(h("div",{class:"bar"},h("button",{class:"glass",onclick:fresh?setupView:settingsView},"Annuler")),h("h1",{style:"margin-bottom:16px"},"Restaurer"),cell(
+    h("p",{},`${x.dreams.length} rêve(s) dans ce fichier.`),
+    h("p",{class:"soft"},fresh?"Ce code deviendra celui de l’app.":"Les rêves s’ajoutent au journal. Si un rêve existe déjà, la version la plus récente est gardée."),
+    form([la],"Restaurer",async()=>{let k,got,gc=null;
+      try{k=await openVault(x.vault,a.value)}catch{throw Error("Ce code ne correspond pas à cette sauvegarde.")}
+      try{got=await Promise.all(x.dreams.map(r=>unseal(k,r)));if(x.course)gc={...newCourse(),...await unseal(k,x.course)}}catch{throw Error("Ce fichier est abîmé. Rien n’a été modifié.")}
+      if(fresh){await write(["kv","dreams"],t=>{t.objectStore("kv").put(x.vault,"vault");if(x.course)t.objectStore("kv").put(x.course,"course");for(const r of x.dreams)t.objectStore("dreams").put(r)});vault=x.vault;key=k;dreams=got;course=gc||newCourse();try{navigator.storage?.persist?.()}catch{}}
+      else{const have=new Map(dreams.map(d=>[d.id,d])),add=got.filter(d=>!have.has(d.id)||have.get(d.id).updated<d.updated);
+        const rows=await Promise.all(add.map(async d=>({id:d.id,...await seal(key,d)})));
+        await write(["dreams"],t=>rows.forEach(r=>t.objectStore("dreams").put(r)));add.forEach(d=>have.set(d.id,d));dreams=[...have.values()];got=add;if(gc){course=mergeCourse(course,gc);await saveCourse()}}
+      sortDreams();journalView();toast(`${got.length} rêve(s) restauré(s)`)})));
+}
+
+/* ---------- Démarrage ---------- */
+document.addEventListener("visibilitychange",()=>{
+  if(document.hidden){hiddenAt=Date.now();if(edit&&draftT)saveDraft()}
+  else if(key&&hiddenAt&&Date.now()-hiddenAt>LOCK_AFTER)lock();
+});
+(async()=>{
+  if(!window.crypto?.subtle||!window.indexedDB){show(h("div",{class:"gate"},h("h1",{},"Ouvre l’app depuis son adresse web"),h("p",{style:"margin-top:12px"},"Le chiffrement et le stockage ne fonctionnent pas dans un simple aperçu du fichier.")));return}
+  try{db=await openDB();vault=await get("kv","vault")}
+  catch{show(h("div",{class:"gate"},h("h1",{},"Stockage indisponible"),h("p",{style:"margin-top:12px"},"Quitte la navigation privée, puis rouvre l’app.")));return}
+  if(vault)lockView();else if(isIOS()&&!standalone())installView();else setupView();
+  if("serviceWorker"in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("sw.js").catch(()=>{});
+})();
+</script>
+</body>
+</html>
